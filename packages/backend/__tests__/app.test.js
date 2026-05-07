@@ -61,4 +61,33 @@ describe('API Endpoints', () => {
       expect(response.body.error).toBe('Item name is required');
     });
   });
+
+  describe('DELETE /api/items/:id', () => {
+    it('should delete an existing item', async () => {
+      const created = await request(app)
+        .post('/api/items')
+        .send({ name: 'To be deleted' })
+        .set('Accept', 'application/json');
+
+      const id = created.body.id;
+
+      const response = await request(app).delete(`/api/items/${id}`);
+      expect(response.status).toBe(204);
+
+      const getResponse = await request(app).get('/api/items');
+      expect(getResponse.body.find((item) => item.id === id)).toBeUndefined();
+    });
+
+    it('should return 404 if item does not exist', async () => {
+      const response = await request(app).delete('/api/items/999999');
+      expect(response.status).toBe(404);
+      expect(response.body).toHaveProperty('error');
+    });
+
+    it('should return 400 if id is invalid', async () => {
+      const response = await request(app).delete('/api/items/not-a-number');
+      expect(response.status).toBe(400);
+      expect(response.body).toHaveProperty('error');
+    });
+  });
 });
